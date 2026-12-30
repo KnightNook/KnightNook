@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modern Satranç - Dersler & 2 Kişilik</title>
+    <title>KnightNook - Dersler & 2 Kişilik</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -74,7 +74,7 @@
                 <i class="fa-solid fa-chess-knight text-xl text-white"></i>
             </div>
             <div>
-                <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-stone-100 leading-none">Modern Satranç</h1>
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-stone-100 leading-none">KnightNook</h1>
                 <p class="text-xs text-stone-400 mt-1">Tam Kurallı • Dersler & 2 Kişilik</p>
             </div>
         </div>
@@ -716,7 +716,7 @@
             for (let i = 0; i < notationHistory.length; i += 2) {
                 moves.push(`${Math.floor(i / 2) + 1}. ${notationHistory[i]}${notationHistory[i + 1] ? ' ' + notationHistory[i + 1] : ''}`);
             }
-            return `[Event "Modern Satranç"]
+            return `[Event "KnightNook"]
 [Date "${dateStr}"]
 [White "${wName}"]
 [Black "${bName}"]
@@ -740,7 +740,7 @@ ${moves.join(' ')} ${res}`.trim();
             const blob = new Blob([buildPGN()], { type: 'text/plain;charset=utf-8' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `modern-satranc-${Date.now()}.pgn`;
+            a.download = `KnightNook-${Date.now()}.pgn`;
             a.click();
             URL.revokeObjectURL(a.href);
         }
@@ -1640,7 +1640,7 @@ ${moves.join(' ')} ${res}`.trim();
         function raceEnd(winner) {
             if (winner !== playerColor) { popup('race', '<p class="font-bold">Bu sefer olmadı. "Yeni"ye basıp tekrar dene.</p>'); return; }
             const sec = Math.round((Date.now() - race.start) / 1000);
-            const text = `🏁 Modern Satranç yarışı: ${profile.name}, ${bot().name} botunu ${Math.ceil(moveHistory.length / 2)} hamlede, ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} sürede yendi. Geçebilir misin?`;
+            const text = `🏁 KnightNook yarışı: ${profile.name}, ${bot().name} botunu ${Math.ceil(moveHistory.length / 2)} hamlede, ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} sürede yendi. Geçebilir misin?`;
             popup('race', `<textarea id="race-text" readonly rows="3" class="w-full bg-stone-900 rounded-lg p-2 mb-2"></textarea><button onclick="const t = document.getElementById('race-text'); t.select(); navigator.clipboard?.writeText(t.value).catch(() => {}); document.execCommand('copy'); this.textContent = 'Kopyalandı'" class="w-full bg-amber-600 rounded-lg py-2 font-bold">Sonucu kopyala</button>`);
             document.getElementById('race-text').value = text;
         }
@@ -1817,7 +1817,7 @@ ${moves.join(' ')} ${res}`.trim();
             document.body.insertAdjacentHTML('beforeend', `<svg id="arrow" style="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:30;display:none"></svg>
                 <button onclick="goFullscreen()" style="position:fixed;right:12px;bottom:12px;z-index:40;background:#292524;color:#fff;border:1px solid #57534e;border-radius:10px;padding:8px 12px;font-size:12px">⛶ Tam ekran</button>
                 <div id="start"><div class="menu">
-                    <header><span aria-hidden="true">♞</span><h1>Modern Satranç</h1><p id="menu-hello"></p></header>
+                    <header><span aria-hidden="true">♞</span><h1>KnightNook</h1><p id="menu-hello"></p></header>
                     <button id="menu-continue" class="tile wide" onclick="startGame('devam')"><b>▶ Kaldığın yerden devam et</b></button>
                     <button class="tile wide" onclick="openCourse()"><b>📚 Bedava satranç kursu</b></button>
                     <button class="tile wide" onclick="openRace()"><b>🏁 Arkadaşlarla yarış</b></button>
@@ -1835,11 +1835,11 @@ ${moves.join(' ')} ${res}`.trim();
             setInterval(lessonTick, 150);
         }
 
-        const EN = Object.fromEntries(`Modern Satranç=Modern Chess|Tam Kurallı • Dersler & 2 Kişilik=Full rules • Lessons & 2 players|Ne oynamak istersin?=What would you like to play?|▶ Kaldığın yerden devam et=▶ Continue your game|📚 Bedava satranç kursu=📚 Free chess course|🏁 Arkadaşlarla yarış=🏁 Race your friends|Rakibe karşı=Play a bot|2 Kişilik=2 players|Arkadaşınla oyna=Play with a friend|Dersler=Lessons|Açılış ve gambitler=Openings and gambits|Bulmacalar=Puzzles|Matı bul=Find the mate|Antrenörle maç yap=Play your coach|Antrenörünü seç=Choose your coach|Antrenör istemiyorum=No coach|👤 Profil ve görünüm=👤 Profile and look|☰ Ana menü=☰ Main menu|👤 Profil=👤 Profile|⛶ Tam ekran=⛶ Full screen|Oyun Ayarları=Game settings|Oyun Modu=Game mode|Rakibe karşı oyna=Play a bot|Senin Taşların=Your pieces|♔ Beyaz=♔ White|♚ Siyah=♚ Black|Geri Al=Undo|Çevir=Flip|Yeni=New|Teslim ol=Resign|Beraberlik teklif et=Offer draw|Antrenör=Coach|Yok=None|Rakip=Opponent|Satranç saati=Chess clock|Süresiz=No limit|3 dakika=3 minutes|5 dakika=5 minutes|10 dakika=10 minutes|3 dk + 2 sn=3 min + 2 s|10 dk + 5 sn=10 min + 5 s|📚 Kurs=📚 Course|📅 Günün bulmacası=📅 Daily puzzle|🔁 Hatalarımdan çalış=🔁 Practise my mistakes|🦴 Mama dükkânı=🦴 Treat shop|Maçı incele=Review game|Ses Efektleri=Sound|Yumuşak=Soft|Tahta=Wood|Cam=Glass|Açık=On|Kapalı=Off|Hamle Geçmişi=Move history|Beyaz=White|Siyah=Black|Henüz hamle yapılmadı.=No moves yet.|PGN Kopyala=Copy PGN|PGN İndir=Download PGN|Yeni Oyun=New game|Tahtaya bak=View board|Sıra: Beyaz=White to move|Sıra: Beyaz (Şah!)=White to move (check!)|Sıra: Siyah=Black to move|Sıra: Siyah (Şah!)=Black to move (check!)|Oyun Bitti=Game over|Şah Mat!=Checkmate!|Beyaz kazandı.=White wins.|Siyah kazandı.=Black wins.|Berabere!=Draw!|Kapat=Close|Kaydet=Save`.split('|').map(x => x.split('=')));
+        const EN = Object.fromEntries(`KnightNook=KnightNook|Tam Kurallı • Dersler & 2 Kişilik=Full rules • Lessons & 2 players|Ne oynamak istersin?=What would you like to play?|▶ Kaldığın yerden devam et=▶ Continue your game|📚 Bedava satranç kursu=📚 Free chess course|🏁 Arkadaşlarla yarış=🏁 Race your friends|Rakibe karşı=Play a bot|2 Kişilik=2 players|Arkadaşınla oyna=Play with a friend|Dersler=Lessons|Açılış ve gambitler=Openings and gambits|Bulmacalar=Puzzles|Matı bul=Find the mate|Antrenörle maç yap=Play your coach|Antrenörünü seç=Choose your coach|Antrenör istemiyorum=No coach|👤 Profil ve görünüm=👤 Profile and look|☰ Ana menü=☰ Main menu|👤 Profil=👤 Profile|⛶ Tam ekran=⛶ Full screen|Oyun Ayarları=Game settings|Oyun Modu=Game mode|Rakibe karşı oyna=Play a bot|Senin Taşların=Your pieces|♔ Beyaz=♔ White|♚ Siyah=♚ Black|Geri Al=Undo|Çevir=Flip|Yeni=New|Teslim ol=Resign|Beraberlik teklif et=Offer draw|Antrenör=Coach|Yok=None|Rakip=Opponent|Satranç saati=Chess clock|Süresiz=No limit|3 dakika=3 minutes|5 dakika=5 minutes|10 dakika=10 minutes|3 dk + 2 sn=3 min + 2 s|10 dk + 5 sn=10 min + 5 s|📚 Kurs=📚 Course|📅 Günün bulmacası=📅 Daily puzzle|🔁 Hatalarımdan çalış=🔁 Practise my mistakes|🦴 Mama dükkânı=🦴 Treat shop|Maçı incele=Review game|Ses Efektleri=Sound|Yumuşak=Soft|Tahta=Wood|Cam=Glass|Açık=On|Kapalı=Off|Hamle Geçmişi=Move history|Beyaz=White|Siyah=Black|Henüz hamle yapılmadı.=No moves yet.|PGN Kopyala=Copy PGN|PGN İndir=Download PGN|Yeni Oyun=New game|Tahtaya bak=View board|Sıra: Beyaz=White to move|Sıra: Beyaz (Şah!)=White to move (check!)|Sıra: Siyah=Black to move|Sıra: Siyah (Şah!)=Black to move (check!)|Oyun Bitti=Game over|Şah Mat!=Checkmate!|Beyaz kazandı.=White wins.|Siyah kazandı.=Black wins.|Berabere!=Draw!|Kapat=Close|Kaydet=Save`.split('|').map(x => x.split('=')));
         const list = text => Object.fromEntries(Object.keys(EN).map((key, i) => [key, text.split('|')[i]]));
         const DICT = { en: EN,
-            uk: list(`Сучасні шахи|Усі правила • Уроки та гра вдвох|У що хочеш зіграти?|▶ Продовжити гру|📚 Безкоштовний курс шахів|🏁 Змагання з друзями|Грати з ботом|Удвох|Грай з другом|Уроки|Дебюти та гамбіти|Задачі|Знайди мат|Зіграти з тренером|Обери тренера|Без тренера|👤 Профіль і вигляд|☰ Головне меню|👤 Профіль|⛶ На весь екран|Налаштування гри|Режим гри|Грати з ботом|Твої фігури|♔ Білі|♚ Чорні|Назад|Перевернути|Нова|Здатися|Запропонувати нічию|Тренер|Немає|Суперник|Шаховий годинник|Без обмежень|3 хвилини|5 хвилин|10 хвилин|3 хв + 2 с|10 хв + 5 с|📚 Курс|📅 Задача дня|🔁 Мої помилки|🦴 Крамниця ласощів|Аналіз партії|Звук|М’який|Дерево|Скло|Увімк.|Вимк.|Історія ходів|Білі|Чорні|Ходів ще не було.|Копіювати PGN|Завантажити PGN|Нова гра|Переглянути дошку|Хід білих|Хід білих (шах!)|Хід чорних|Хід чорних (шах!)|Гру закінчено|Шах і мат!|Білі перемогли.|Чорні перемогли.|Нічия!|Закрити|Зберегти`),
-            de: list(`Modernes Schach|Alle Regeln • Lektionen & 2 Spieler|Was möchtest du spielen?|▶ Spiel fortsetzen|📚 Kostenloser Schachkurs|🏁 Wettkampf mit Freunden|Gegen einen Bot|2 Spieler|Spiel mit einem Freund|Lektionen|Eröffnungen und Gambits|Aufgaben|Finde das Matt|Gegen den Trainer spielen|Wähle deinen Trainer|Kein Trainer|👤 Profil und Aussehen|☰ Hauptmenü|👤 Profil|⛶ Vollbild|Spieleinstellungen|Spielmodus|Gegen einen Bot spielen|Deine Figuren|♔ Weiß|♚ Schwarz|Zurück|Drehen|Neu|Aufgeben|Remis anbieten|Trainer|Keiner|Gegner|Schachuhr|Ohne Limit|3 Minuten|5 Minuten|10 Minuten|3 Min. + 2 Sek.|10 Min. + 5 Sek.|📚 Kurs|📅 Aufgabe des Tages|🔁 Meine Fehler üben|🦴 Leckerli-Laden|Partie analysieren|Ton|Weich|Holz|Glas|An|Aus|Zugliste|Weiß|Schwarz|Noch keine Züge.|PGN kopieren|PGN herunterladen|Neues Spiel|Brett ansehen|Weiß am Zug|Weiß am Zug (Schach!)|Schwarz am Zug|Schwarz am Zug (Schach!)|Spiel beendet|Schachmatt!|Weiß gewinnt.|Schwarz gewinnt.|Remis!|Schließen|Speichern`) };
+            uk: list(`KnightNook|Усі правила • Уроки та гра вдвох|У що хочеш зіграти?|▶ Продовжити гру|📚 Безкоштовний курс шахів|🏁 Змагання з друзями|Грати з ботом|Удвох|Грай з другом|Уроки|Дебюти та гамбіти|Задачі|Знайди мат|Зіграти з тренером|Обери тренера|Без тренера|👤 Профіль і вигляд|☰ Головне меню|👤 Профіль|⛶ На весь екран|Налаштування гри|Режим гри|Грати з ботом|Твої фігури|♔ Білі|♚ Чорні|Назад|Перевернути|Нова|Здатися|Запропонувати нічию|Тренер|Немає|Суперник|Шаховий годинник|Без обмежень|3 хвилини|5 хвилин|10 хвилин|3 хв + 2 с|10 хв + 5 с|📚 Курс|📅 Задача дня|🔁 Мої помилки|🦴 Крамниця ласощів|Аналіз партії|Звук|М’який|Дерево|Скло|Увімк.|Вимк.|Історія ходів|Білі|Чорні|Ходів ще не було.|Копіювати PGN|Завантажити PGN|Нова гра|Переглянути дошку|Хід білих|Хід білих (шах!)|Хід чорних|Хід чорних (шах!)|Гру закінчено|Шах і мат!|Білі перемогли.|Чорні перемогли.|Нічия!|Закрити|Зберегти`),
+            de: list(`KnightNook|Alle Regeln • Lektionen & 2 Spieler|Was möchtest du spielen?|▶ Spiel fortsetzen|📚 Kostenloser Schachkurs|🏁 Wettkampf mit Freunden|Gegen einen Bot|2 Spieler|Spiel mit einem Freund|Lektionen|Eröffnungen und Gambits|Aufgaben|Finde das Matt|Gegen den Trainer spielen|Wähle deinen Trainer|Kein Trainer|👤 Profil und Aussehen|☰ Hauptmenü|👤 Profil|⛶ Vollbild|Spieleinstellungen|Spielmodus|Gegen einen Bot spielen|Deine Figuren|♔ Weiß|♚ Schwarz|Zurück|Drehen|Neu|Aufgeben|Remis anbieten|Trainer|Keiner|Gegner|Schachuhr|Ohne Limit|3 Minuten|5 Minuten|10 Minuten|3 Min. + 2 Sek.|10 Min. + 5 Sek.|📚 Kurs|📅 Aufgabe des Tages|🔁 Meine Fehler üben|🦴 Leckerli-Laden|Partie analysieren|Ton|Weich|Holz|Glas|An|Aus|Zugliste|Weiß|Schwarz|Noch keine Züge.|PGN kopieren|PGN herunterladen|Neues Spiel|Brett ansehen|Weiß am Zug|Weiß am Zug (Schach!)|Schwarz am Zug|Schwarz am Zug (Schach!)|Spiel beendet|Schachmatt!|Weiß gewinnt.|Schwarz gewinnt.|Remis!|Schließen|Speichern`) };
         const WELCOME = { en: 'Welcome,', uk: 'Вітаємо,', de: 'Willkommen,' };
         let lang = load('satranc-dil', 'tr');
         function translate(node) {
@@ -1955,52 +1955,32 @@ Gambit: Evans~Gib den b-Bauern, um Zeit zu gewinnen.~Zentrum.~Zentrum.~Angriff.~
         };
     </script>
 <script>
-window.addEventListener('load',()=>{
-(function(){
-let de=false; try{de=localStorage.getItem('satranc-dil')==='de'}catch(e){}
-const b=document.createElement('button');
-b.textContent=de?'🇹🇷 Türkçe':'🇩🇪 Deutsch';
-b.style.cssText='position:fixed;right:12px;top:12px;z-index:400;background:#292524;color:#fff;border:1px solid #78716c;border-radius:10px;padding:6px 10px;font-size:12px';
-b.onclick=()=>{try{localStorage.setItem('satranc-dil',de?'tr':'de')}catch(e){} location.reload()};
-document.body.appendChild(b);
-if(!de)return;
-document.documentElement.lang='de';
-const D={};
-`Modern Satranç=Modernes Schach|Tam Kurallı • Dersler & 2 Kişilik=Alle Regeln • Lektionen & 2 Spieler|Modern Satranç - Dersler & 2 Kişilik=Modernes Schach|Sıra: Beyaz=Am Zug: Weiß|Sıra: Siyah=Am Zug: Schwarz|Sıra: Beyaz (Şah!)=Am Zug: Weiß (Schach!)|Sıra: Siyah (Şah!)=Am Zug: Schwarz (Schach!)|Bilgisayar düşünüyor...=Computer denkt nach...|Oyun Bitti=Spiel beendet|Siyah (Bilgisayar)=Schwarz (Computer)|Beyaz (Siz)=Weiß (du)|Önizleme=Vorschau|Canlı konuma dön=Zur aktuellen Stellung|Piyon Terfisi=Bauernumwandlung|Dönüştürmek istediğiniz taşı seçin:=Wähle die neue Figur:|Şah Mat!=Schachmatt!|Beyaz kazandı.=Weiß gewinnt.|Siyah kazandı.=Schwarz gewinnt.|Yeni Oyun=Neues Spiel|Maçı incele=Partie analysieren|Tahtaya bak=Brett ansehen|Oyun Ayarları=Einstellungen|Oyun Modu=Spielmodus|2 Kişilik=2 Spieler|Dersler=Lektionen|Rakibe karşı oyna=Gegen Gegner spielen|Bulmacalar=Rätsel|Senin Taşların=Deine Figuren|♔ Beyaz=♔ Weiß|♚ Siyah=♚ Schwarz|İpucu=Tipp|Sonraki=Weiter|Hamleyi göster=Zug zeigen|Geri Al=Zurücknehmen|Çevir=Drehen|Yeni=Neu|Teslim ol=Aufgeben|Beraberlik teklif et=Remis anbieten|Antrenör=Trainer|Yok=Keiner|Antrenörle maç yap=Gegen Trainer spielen|Antrenör Timur'a sor=Trainer Timur fragen|Rakip=Gegner|Satranç saati=Schachuhr|Süresiz=Ohne Zeitlimit|3 dakika=3 Minuten|5 dakika=5 Minuten|10 dakika=10 Minuten|3 dk + 2 sn=3 Min + 2 Sek|10 dk + 5 sn=10 Min + 5 Sek|📚 Kurs=📚 Kurs|📅 Günün bulmacası=📅 Rätsel des Tages|🔁 Hatalarımdan çalış=🔁 Aus Fehlern lernen|🦴 Mama dükkânı=🦴 Futterladen|Ses Efektleri=Soundeffekte|Yumuşak=Weich|Tahta=Holz|Cam=Glas|Açık=An|Kapalı=Aus|Hamle Geçmişi=Zugliste|Önceki konumlara bakmak için herhangi bir hamleye tıklayın.=Klicke auf einen Zug, um die Stellung zu sehen.|Beyaz=Weiß|Siyah=Schwarz|Henüz hamle yapılmadı.=Noch keine Züge.|PGN Kopyala=PGN kopieren|PGN İndir=PGN laden|İpucu: Bir taşa tıklayarak gidebileceği kareleri görebilirsiniz. Rok için Şahı iki kare yana hareket ettirin.=Tipp: Klicke auf eine Figur, um ihre Züge zu sehen. Zur Rochade den König zwei Felder ziehen.|⛶ Tam ekran=⛶ Vollbild|▶ Kaldığın yerden devam et=▶ Weiterspielen|📚 Bedava satranç kursu=📚 Kostenloser Schachkurs|🏁 Arkadaşlarla yarış=🏁 Wettrennen mit Freunden|Rakibe karşı=Gegen Gegner|Arkadaşınla oyna=Mit Freunden spielen|Açılış ve gambitler=Eröffnungen und Gambits|Matı bul=Finde das Matt|Antrenörünü seç=Wähle deinen Trainer|Antrenör istemiyorum=Ohne Trainer|👤 Profil ve görünüm=👤 Profil und Aussehen|☰ Ana menü=☰ Hauptmenü|Profil fotoğrafı=Profilfoto|Ülke=Land|Taşlar=Figuren|Kaydet=Speichern|Kapat=Schließen`.split('|').forEach(p=>{const [k,v]=p.split('=');D[k]=v});
-function text(n){
-  const p=n.parentElement; if(!p||p.closest('script,style,textarea'))return;
-  const k=n.nodeValue.trim(); let v=D[k];
-  const m=k.match(/^(\d+) Hamle$/); if(m)v=m[1]+(m[1]==='1'?' Zug':' Züge');
-  if(v===undefined||v===k)return;
-  if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.value=k;
-  n.nodeValue=n.nodeValue.replace(k,()=>v);
-}
-function walk(root){ if(root.nodeType===3)return text(root);
-  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while(n=w.nextNode())text(n); }
-walk(document.documentElement);
-new MutationObserver(list=>list.forEach(m=>m.type==='characterData'?text(m.target):m.addedNodes.forEach(walk)))
- .observe(document.documentElement,{subtree:true,childList:true,characterData:true});
-})();
-});
-</script>
-<script>
 window.addEventListener('load', async () => {
-  let de = false; try { de = localStorage.getItem('satranc-dil') === 'de'; } catch (e) {}
   const box = document.createElement('div');
   box.className = 'bg-stone-800 border border-stone-700 rounded-2xl p-4 text-sm';
-  const add = (tag, text, parent = box) => { const el = parent.appendChild(document.createElement(tag)); el.textContent = text; return el; };
-  add('h2', de ? '📰 Schachnachrichten' : '📰 Satranç haberleri').className = 'font-bold mb-2';
-  document.querySelector('aside').appendChild(box);
-  try {
-    const data = await (await fetch('haberler.json', { cache: 'no-store' })).json();
-    add('p', data.date + (de ? ' • KI-Zusammenfassung' : ' • Yapay zekâ özeti')).className = 'text-xs text-stone-400';
+  box.style.cssText = 'text-align:left;margin-top:16px';
+  (document.querySelector('#start .menu') || document.querySelector('aside')).appendChild(box);
+  const T = { tr: ['📰 Satranç haberleri', 'Henüz haber yok.'], en: ['📰 Chess news', 'No news yet.'],
+              uk: ['📰 Шахові новини', 'Новин поки немає.'], de: ['📰 Schachnachrichten', 'Noch keine Nachrichten.'] };
+  let data = null;
+  try { data = await (await fetch('haberler.json', { cache: 'no-store' })).json(); } catch (e) {}
+  const add = (tag, text, cls) => { const el = box.appendChild(document.createElement(tag)); el.textContent = text; el.className = cls; return el; };
+  function draw() {
+    let lang = 'tr'; try { lang = JSON.parse(localStorage.getItem('satranc-dil')) || 'tr'; } catch (e) {}
+    const t = T[lang] || T.tr, de = lang === 'de';
+    box.textContent = '';
+    add('h2', t[0], 'font-bold mb-2');
+    if (!data) return add('p', t[1], '');
+    add('p', data.date, 'text-xs text-stone-400');
     for (const n of data.items) {
-      const a = add('a', de ? n.de_title : n.tr_title);
+      const a = add('a', de ? n.de_title : n.tr_title, 'block mt-3 font-semibold underline');
       if (/^https:\/\//.test(n.link)) a.href = n.link;
-      a.target = '_blank'; a.rel = 'noopener'; a.className = 'block mt-3 font-semibold underline';
-      add('p', de ? n.de : n.tr).className = 'text-xs text-stone-300';
+      a.target = '_blank'; a.rel = 'noopener';
+      if (lang === 'tr' || de) add('p', de ? n.de : n.tr, 'text-xs text-stone-300');
     }
-  } catch (e) { add('p', de ? 'Noch keine Nachrichten.' : 'Henüz haber yok.'); }
+  }
+  draw();
+  document.addEventListener('change', () => setTimeout(draw), true);
 });
 </script>
 </body>
