@@ -1983,5 +1983,79 @@ window.addEventListener('load', async () => {
   document.addEventListener('change', () => setTimeout(draw), true);
 });
 </script>
+<script>
+(() => {
+// Firebase ayarlari: kendi degerlerini tirnaklarin icine yaz
+const FB_KEY = 'AIzaSyCy79vWFbW73vA1-LztJRI0F358ldtJWcY';
+const FB_DB = 'https://knightnook-5411e-default-rtdb.europe-west1.firebasedatabase.app';
+let user = null;
+const oldOpenRace = openRace, oldStartRace = startRace, oldRaceEnd = raceEnd;
+function panel(title) {
+  popup('race', '');
+  const p = document.getElementById('race');
+  p.style.maxHeight = '75vh'; p.style.overflow = 'auto';
+  p.textContent = '';
+  add(p, 'p', title, 'font-bold mb-2');
+  return p;
+}
+function add(p, tag, text, cls = 'w-full bg-stone-700 rounded-lg p-2 mb-2') {
+  const el = p.appendChild(document.createElement(tag)); el.textContent = text; el.className = cls; return el;
+}
+function login() {
+  const p = panel('🏁 Yarış için kayıt ol ya da giriş yap');
+  if (!FB_KEY || !FB_DB) return add(p, 'p', 'Liderlik tablosu henüz ayarlanmadı.', '');
+  const name = add(p, 'input', ''); name.placeholder = 'Takma ad (a-z, 0-9, _)';
+  const pass = add(p, 'input', ''); pass.type = 'password'; pass.placeholder = 'Şifre (en az 6)';
+  const reg = add(p, 'button', 'Kayıt ol'), log = add(p, 'button', 'Giriş yap'), close = add(p, 'button', 'Kapat');
+  const msg = add(p, 'p', '', 'text-xs');
+  close.onclick = () => p.remove();
+  async function go(method) {
+    const n = name.value.trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,15}$/.test(n) || pass.value.length < 6) return msg.textContent = 'Ad 3-15 karakter, şifre en az 6 karakter olmalı.';
+    try {
+      const r = await (await fetch('https://identitytoolkit.googleapis.com/v1/accounts:' + method + '?key=' + FB_KEY, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: n + '@knightnook.example', password: pass.value, returnSecureToken: true }) })).json();
+      if (r.error) return msg.textContent = r.error.message === 'EMAIL_EXISTS' ? 'Bu ad alınmış, başka bir ad seç.' : method === 'signUp' ? 'Kayıt olunamadı.' : 'Ad ya da şifre yanlış.';
+      user = { name: n, token: r.idToken };
+      openRace();
+    } catch (e) { msg.textContent = 'Bağlantı kurulamadı.'; }
+  }
+  reg.onclick = () => go('signUp'); log.onclick = () => go('signInWithPassword');
+}
+async function board(i) {
+  const p = panel('🏆 ' + BOTS[i].name + ' liderlik tablosu');
+  try {
+    const res = await fetch(FB_DB + '/scores/' + i + '.json');
+    if (!res.ok) throw 0;
+    const list = Object.entries(await res.json() || {}).sort((a, b) => a[1].m - b[1].m || a[1].s - b[1].s).slice(0, 10);
+    if (!list.length) add(p, 'p', 'Henüz kimse yok.', '');
+    list.forEach(([n, v], k) => add(p, 'p', `${k + 1}. ${n}: ${v.m} hamle, ${v.s} sn`, ''));
+  } catch (e) { add(p, 'p', 'Tablo yüklenemedi.', ''); }
+  add(p, 'button', 'Geri').onclick = () => openRace();
+}
+openRace = function () {
+  if (!user) return login();
+  oldOpenRace();
+  const p = document.getElementById('race');
+  p.style.maxHeight = '75vh'; p.style.overflow = 'auto';
+  add(p, 'p', 'Giriş yapan: ' + user.name, 'text-xs my-2');
+  BOTS.forEach((b, i) => add(p, 'button', '🏆 ' + b.name + ' tablosu').onclick = () => board(i));
+  add(p, 'button', 'Kapat').onclick = () => p.remove();
+};
+startRace = i => user ? oldStartRace(i) : login();
+raceEnd = async function (winner) {
+  const won = winner === playerColor && race && user;
+  const i = document.getElementById('bot').value;
+  const score = won && { m: Math.ceil(moveHistory.length / 2), s: Math.round((Date.now() - race.start) / 1000) };
+  oldRaceEnd(winner);
+  if (!won) return;
+  try {
+    const r = await fetch(`${FB_DB}/scores/${i}/${user.name}.json?auth=${user.token}`, { method: 'PUT', body: JSON.stringify(score) });
+    say(r.ok ? 'Skorun tabloya yazıldı!' : 'Skor yazılmadı (önceki skorun daha iyi ya da oturum süresi doldu).');
+  } catch (e) { say('Skor gönderilemedi.'); }
+};
+})();
+</script>
 </body>
 </html>
