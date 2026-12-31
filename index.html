@@ -1657,7 +1657,7 @@ ${moves.join(' ')} ${res}`.trim();
             const select = document.getElementById('bot'), value = select.value || '0';
             select.length = 0;
             BOTS.forEach((b, i) => {
-                const locked = i >= stats.unlocked && !b.event;
+                const locked = b.need ? !stats.owned.includes(b.need) : i >= stats.unlocked && !b.event;
                 const option = new Option(`${b.name} (${b.elo})${locked ? ' 🔒' : ''}`, i);
                 option.disabled = locked; select.add(option);
             });
@@ -2183,6 +2183,84 @@ addEventListener('load', () => {
     }
   };
 });
+</script>
+<script>
+addEventListener('load', () => {
+  const face = document.getElementById('timur');
+  if (!face) return;
+  const santa = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  santa.innerHTML = '<circle cx="50" cy="50" r="50" fill="#bbf7d0"/><path d="M14 100 Q16 70 36 67 L64 67 Q84 70 86 100Z" fill="#dc2626"/><path d="M50 68 V100" stroke="#fff" stroke-width="7"/><ellipse cx="50" cy="42" rx="23" ry="23" fill="#f6c9a0"/><circle cx="41" cy="40" r="3" fill="#1c1917"/><circle cx="59" cy="40" r="3" fill="#1c1917"/><path d="M27 48 Q22 82 50 88 Q78 82 73 48 Q62 60 50 55 Q38 60 27 48Z" fill="#fff" stroke="#cbd5e1"/><circle cx="50" cy="48" r="4.5" fill="#f4a18a"/><path d="M50 53 Q40 50 35 58 Q45 62 50 55 Q55 62 65 58 Q60 50 50 53Z" fill="#f1f5f9" stroke="#cbd5e1"/><path d="M26 28 Q32 0 62 6 Q80 10 84 34 L72 28Z" fill="#dc2626"/><circle cx="84" cy="36" r="7" fill="#fff"/><rect x="24" y="23" width="52" height="10" rx="5" fill="#fff" stroke="#cbd5e1"/>';
+  santa.style.display = 'none';
+  face.appendChild(santa);
+  setInterval(() => {
+    const on = gameMode === 'timur' && bot().name === 'Noel Baba';
+    santa.style.display = on ? '' : 'none';
+  }, 300);
+});
+</script>
+<script>
+(() => {
+  const P = '<path d="M14 100 Q16 70 36 67 L64 67 Q84 70 86 100Z" fill="';
+  const face = (coat, hat, mus) => '<circle cx="50" cy="50" r="50" fill="#e7e5e4"/>' + P + coat + '"/><ellipse cx="50" cy="44" rx="21" ry="24" fill="#f1c29b"/><circle cx="42" cy="42" r="3"/><circle cx="58" cy="42" r="3"/>' + mus + hat;
+  const cap = c => `<path d="M27 30 L30 8 H70 L73 30Z" fill="${c}"/><rect x="26" y="27" width="48" height="6" fill="#111"/><circle cx="50" cy="18" r="4" fill="#facc15"/>`;
+  const fez = '<path d="M31 28 L35 6 H65 L69 28Z" fill="#b91c1c"/><path d="M58 7 Q72 8 70 24" stroke="#111" stroke-width="2" fill="none"/>';
+  const helm = '<path d="M27 31 Q28 10 50 10 Q72 10 73 31Z" fill="#1c1917"/><path d="M47 11 L50 0 L53 11Z" fill="#facc15"/><circle cx="50" cy="22" r="5" fill="#facc15"/>';
+  const m = d => `<path d="${d}" fill="none" stroke="#3f2d20" stroke-width="4" stroke-linecap="round"/>`;
+  const FACES = {
+    'Ferdinand': face('#3f6212', cap('#3f6212'), '<path d="M34 54 Q50 80 66 54 Q50 62 34 54Z" fill="#78716c"/>'),
+    'Franz Joseph': face('#f8fafc', cap('#b91c1c'), '<path d="M29 46 Q30 68 46 56 H54 Q70 68 71 46 Q62 58 50 52 Q38 58 29 46Z" fill="#e5e7eb" stroke="#a8a29e"/>'),
+    'Enver Paşa': face('#57534e', fez, m('M36 52 Q42 57 50 54 Q58 57 64 52')),
+    'II. Wilhelm': face('#475569', helm, m('M34 46 Q36 58 50 54 Q64 58 66 46'))
+  };
+  const chain = [
+    ['Ferdinand', 1100, 1, 0.1, null, 'Bulgaristan Çarı'],
+    ['Franz Joseph', 1300, 2, 0.15, 'ww1:1', 'Avusturya-Macaristan İmparatoru'],
+    ['Enver Paşa', 1453, 2, 0.05, 'ww1:2', 'Osmanlı Harbiye Nazırı'],
+    ['II. Wilhelm', 1914, 3, 0, 'ww1:3', 'Alman İmparatoru']
+  ];
+  chain.forEach(([name, elo, depth, rnd, need, title]) => BOTS.push({ name, elo, depth, rnd, greed: rnd, need, event: true, hair: '#111827',
+    oops: 'Güzel hamle!', hello: `1. Dünya Savaşı botu: ${title}.`, lines: ['Sıra sende.', 'Hamle yaptım.', 'Düşün bakalım.'] }));
+  const item = (ad, who, slot, svg) => ({ ad, fiyat: Infinity, odul: who + ' botunu yen', slot, svg });
+  const coat = (c, t) => `<path d="M-16 2 Q0 12 16 2 L24 30 H-24Z" fill="${c}"/><path d="M0 8 V30" stroke="${t}" stroke-width="3"/><circle cx="-9" cy="16" r="3" fill="${t}"/>`;
+  const stache = d => `<path d="${d}" fill="none" stroke="#3f2d20" stroke-width="4" stroke-linecap="round"/>`;
+  Object.assign(ITEMS, {
+    avusturya: item('🎖️ Avusturya-Macaristan üniforması', 'Franz Joseph', 'neck', coat('#f8fafc', '#b91c1c')),
+    fes: item('🧔 Fes ve bıyık', 'Enver Paşa', 'head', '<path d="M-13 3 L-9 -17 H9 L13 3Z" fill="#b91c1c"/><path d="M5 -16 Q18 -15 16 0" stroke="#111" stroke-width="2" fill="none"/>' + stache('M-12 30 Q-6 35 0 32 Q6 35 12 30')),
+    enver: item('🎖️ Enver Paşa üniforması', 'Enver Paşa', 'neck', coat('#57534e', '#facc15')),
+    kaiserbiyik: item('🪖 Kaiser miğferi ve bıyığı', 'II. Wilhelm', 'head', '<path d="M-17 5 Q-15 -12 0 -12 Q15 -12 17 5Z" fill="#1c1917"/><path d="M-3 -11 L0 -23 L3 -11Z" fill="#facc15"/>' + stache('M-13 25 Q-10 36 0 32 Q10 36 13 25')),
+    kaiser: item('🎖️ Kaiser üniforması', 'II. Wilhelm', 'neck', coat('#475569', '#facc15'))
+  });
+  const theme = () => PIECE_THEMES.alman = { ad: 'Alman 1914', w: ['#F5F5F4', '#111111', '#B91C1C'], b: ['#4B5A4A', '#111111', '#FACC15'] };
+  if (stats.owned.includes('ww1:taslar')) theme();
+  const oldPiece = getPieceSVG;
+  getPieceSVG = (type, color) => pieceTheme !== 'alman' ? oldPiece(type, color) : oldPiece(type, color).replace(/<\/svg>\s*$/,
+    '<svg x="34%" y="52%" width="32%" height="32%" viewBox="-10 -10 20 20"><path d="M-3 -2 L-6 -9 H6 L3 -2 L9 -6 V6 L3 2 L6 9 H-6 L-3 2 L-9 6 V-6Z" fill="#111" stroke="#fff" stroke-width="1.5"/></svg></svg>');
+  const REWARDS = { 'Ferdinand': ['ww1:1'], 'Franz Joseph': ['ww1:2', 'javilina:avusturya'], 'Enver Paşa': ['ww1:3', 'javilina:fes', 'javilina:enver'],
+    'II. Wilhelm': ['javilina:kaiserbiyik', 'javilina:kaiser', 'ww1:taslar'] };
+  addEventListener('load', () => {
+    const over = showGameOver;
+    showGameOver = function (t, text, ...rest) {
+      over(t, text, ...rest);
+      if (t !== 'Şah Mat!' || gameMode !== 'timur' || text !== (playerColor === 'w' ? 'Beyaz' : 'Siyah') + ' kazandı.') return;
+      const got = (REWARDS[bot().name] || []).filter(x => !stats.owned.includes(x));
+      if (!got.length) return;
+      stats.owned.push(...got); store('satranc-stat', stats); fillBots();
+      if (got.includes('ww1:taslar')) {
+        theme(); pieceTheme = 'alman';
+        const sel = document.getElementById('pf-pieces'); sel?.add(new Option('Alman 1914', 'alman'));
+        if (profile) { profile.pieces = 'alman'; store('satranc-profil', profile); }
+        renderBoard();
+      }
+      setTimeout(() => say('🎁 Yeni ödül açıldı! Dükkâna ve rakip listesine bak.'), 300);
+    };
+    const start = startRace;
+    startRace = i => BOTS[i].need && !stats.owned.includes(BOTS[i].need) ? say('🔒 Önce bir önceki imparatoru yen.') : start(i);
+    const face_ = document.getElementById('timur');
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); face_.appendChild(g);
+    let last = '';
+    setInterval(() => { const n = gameMode === 'timur' && FACES[bot().name] ? bot().name : ''; if (n !== last) { last = n; g.innerHTML = FACES[n] || ''; } }, 300);
+  });
+})();
 </script>
 </body>
 </html>
