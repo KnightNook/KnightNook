@@ -398,7 +398,9 @@
             ['13. Koridor matı', 1, 'wKg1 wRd1 wRe1 bKg8 bPf7 bPg7 bPh7 bRe8'],
             ['14. Vezir desteği', 1, 'wKg1 wQh6 wBf6 bKg8 bRf8 bPg7'],
             ['15. Çifte şah', 1, 'wKg1 wRh1 wNh6 bKh8 bRg8 bPg7'],
-            ['16. Köşe matı', 1, 'wKg1 wQd5 wRf1 bKh8 bRg8 bPf7 bPg7']
+            ['16. Köşe matı', 1, 'wKg1 wQd5 wRf1 bKh8 bRg8 bPf7 bPg7'],
+            ['17. Vezir ve fil', 1, 'wKg1 wQd4 wBh6 bKg8 bPf7 bPg6 bPh7'],
+            ['18. Kale ve şah', 1, 'wKg6 wRa1 bKg8']
         ];
         const currentPuzzle = () => PUZZLES[document.getElementById('puzzle-select').value || 0];
         const movesLeft = () => currentPuzzle()[1] - Math.floor(moveHistory.length / 2);
@@ -793,6 +795,7 @@ ${moves.join(' ')} ${res}`.trim();
             ['Gambit: Şah gambiti', 'Piyon ver, f hattı ve merkez için saldır. Risklidir.', ['e2e4','Merkez.'], ['e7e5','Merkez.'], ['f2f4','Gambit piyonu.'], ['e5f4','Kabul edildi.'], ['g1f3','Vezir şahını engelle.'], ['g7g5','Fazla piyonu koru.'], ['h2h4','Piyon zincirine saldır.']],
             ['Gambit: Evans', 'b piyonunu verip zaman kazan.', ['e2e4','Merkez.'], ['e7e5','Merkez.'], ['g1f3','Saldır.'], ['b8c6','Savun.'], ['f1c4','İtalyan fili.'], ['f8c5','Simetri.'], ['b2b4','Evans gambiti!'], ['c5b4','Kabul.'], ['c2c3','File vurarak tempo kazan.'], ['b4a5','Fil çekilir.'], ['d2d4','Güçlü merkez kur.']]
         ];
+        LESSONS.push(...[["Gambit: Alien gambiti", "Caro-Kann’a karşı at fedası. Tuzak dolu ama doğru savunmaya karşı zayıftır.", ["e2e4", "Merkez."], ["c7c6", "Caro-Kann."], ["d2d4", "Merkez."], ["d7d5", "e4’e saldır."], ["b1c3", "e4’ü koru."], ["d5e4", "Piyonu al."], ["c3e4", "Geri al."], ["g8f6", "Atı sorgula."], ["e4g5", "Atı ileri sür."], ["h7h6", "Atı kov."], ["g5f7", "Alien fedası!"], ["e8f7", "Şah almak zorunda."], ["g1f3", "Gelişip saldırıya devam et."]], ["Tuzak: Fried Liver", "f7 karesine at fedasıyla şahı ortaya çek.", ["e2e4", "Merkez."], ["e7e5", "Merkez."], ["g1f3", "e5’e saldır."], ["b8c6", "Savun."], ["f1c4", "f7’ye bak."], ["g8f6", "İki at savunması."], ["f3g5", "f7’ye yüklen."], ["d7d5", "Fili kes."], ["e4d5", "Al."], ["f6d5", "Riskli geri alış."], ["g5f7", "At fedası!"], ["e8f7", "Almak zorunda."], ["d1f3", "Şah çek ve d5’e saldır."]], ["Sistem: Londra", "Kolay öğrenilen, sağlam bir düzen.", ["d2d4", "Merkez."], ["d7d5", "Merkez."], ["c1f4", "Fil piyon zincirinin dışına."], ["g8f6", "Gelişim."], ["e2e3", "d4’ü destekle."], ["e7e6", "Sağlam."], ["g1f3", "Gelişim."], ["c7c5", "Merkeze vur."], ["c2c3", "Zinciri kur."]], ["Savunma: Sicilya Najdorf", "Siyahın mücadeleci cevabı.", ["e2e4", "Merkez."], ["c7c5", "Sicilya."], ["g1f3", "Gelişim."], ["d7d6", "e5’i tut."], ["d2d4", "Merkezi aç."], ["c5d4", "Al."], ["f3d4", "Geri al."], ["g8f6", "e4’e saldır."], ["b1c3", "Koru."], ["a7a6", "Najdorf hamlesi."]]]);
         const currentLesson = () => LESSONS[document.getElementById('lesson-select').value || 0];
         const lessonStep = () => currentLesson()[moveHistory.length + 2];
         const toSquare = t => [8 - Number(t[1]), 'abcdefgh'.indexOf(t[0])];
@@ -1241,6 +1244,7 @@ ${moves.join(' ')} ${res}`.trim();
         }
 
         const SIDES = ['w', 'w', 'b', 'w', 'w', 'b', 'b', 'w', 'w', 'w'];
+        SIDES.push('w', 'w', 'w', 'b');
         const lessonSide = () => SIDES[document.getElementById('lesson-select').value || 0];
         let replyTimer = null, replyKey = '', timurTimer = null, timurKey = '';
         function goFullscreen() {
@@ -2103,6 +2107,48 @@ raceEnd = async function (winner) {
     say(r.ok ? 'Skorun tabloya yazıldı!' : 'Skor yazılmadı (önceki skorun daha iyi ya da oturum süresi doldu).');
   } catch (e) { say('Skor gönderilemedi.'); }
 };
+})();
+</script>
+<script>
+(() => {
+const T = {"🏁 Yarış için kayıt ol ya da giriş yap": ["🏁 Sign up or log in to race", "🏁 Зареєструйся або увійди для перегонів", "🏁 Registrieren oder anmelden"], "Kayıt ol": ["Sign up", "Реєстрація", "Registrieren"], "Giriş yap": ["Log in", "Увійти", "Anmelden"], "Çıkış yap": ["Log out", "Вийти", "Abmelden"], "Kapat": ["Close", "Закрити", "Schließen"], "Geri": ["Back", "Назад", "Zurück"], "Henüz kimse yok.": ["No scores yet.", "Поки нікого.", "Noch niemand."], "Tablo yüklenemedi.": ["Could not load.", "Не вдалося завантажити.", "Laden fehlgeschlagen."], "Bu ad alınmış, başka bir ad seç.": ["Name taken, choose another.", "Це ім’я зайняте.", "Name ist vergeben."], "Ad ya da şifre yanlış.": ["Wrong name or password.", "Неправильне ім’я або пароль.", "Name oder Passwort falsch."], "Kayıt olunamadı.": ["Sign-up failed.", "Не вдалося зареєструватися.", "Registrierung fehlgeschlagen."], "Bağlantı kurulamadı.": ["No connection.", "Немає з’єднання.", "Keine Verbindung."], "Ad 3-15 karakter, şifre en az 6 karakter olmalı.": ["Name 3-15, password 6+ characters.", "Ім’я 3-15, пароль від 6 символів.", "Name 3-15, Passwort ab 6 Zeichen."], "Takma ad (a-z, 0-9, _)": ["Nickname (a-z, 0-9, _)", "Нікнейм (a-z, 0-9, _)", "Spitzname (a-z, 0-9, _)"], "Şifre (en az 6)": ["Password (6+)", "Пароль (від 6)", "Passwort (ab 6)"]}, D = {"İyi oyunlar! Beyaz başlar.": "Viel Spaß! Weiß beginnt.", "Canlı konuma dön": "Zur aktuellen Stellung", "Dönüştürmek istediğiniz taşı seçin:": "Wähle die neue Figur:", "Önceki konumlara bakmak için herhangi bir hamleye tıklayın.": "Klicke auf einen Zug, um die Stellung zu sehen.", "İpucu: Bir taşa tıklayarak gidebileceği kareleri görebilirsiniz. Rok için Şahı iki kare yana hareket ettirin.": "Tipp: Klicke auf eine Figur, um ihre Züge zu sehen. Zur Rochade den König zwei Felder ziehen.", "Profil ve Görünüm": "Profil und Aussehen", "Profil fotoğrafı": "Profilfoto", "İngiltere": "England", "İspanya": "Spanien", "İtalya": "Italien", "Taşlar": "Figuren", "Altın ve bordo": "Gold und Bordeaux", "Buz ve lacivert": "Eis und Marine", "Şeker": "Bonbon", "Ahşap": "Holz", "Yeşil": "Grün", "İstatistikleri Sıfırla": "Statistik zurücksetzen"}, P = {"Arka sıra": "Grundreihe", "Vezir ve şah": "Dame und König", "Boğmaca matı": "Ersticktes Matt", "İki kale": "Zwei Türme", "Merdiven": "Treppe", "Vezir fedası": "Damenopfer", "Ünlü boğmaca": "Berühmtes ersticktes Matt", "Arap matı": "Arabisches Matt", "Anastasia matı": "Anastasias Matt", "İki fil": "Zwei Läufer", "Koridor matı": "Korridormatt", "Vezir desteği": "Damenunterstützung", "Çifte şah": "Doppelschach", "Köşe matı": "Eckmatt", "Vezir ve fil": "Dame und Läufer", "Kale ve şah": "Turm und König", "Vezir baskını": "Damenangriff"};
+const lang = () => { try { return JSON.parse(localStorage.getItem('satranc-dil')) || 'tr'; } catch (e) { return 'tr'; } };
+const start = lang(), k = { en: 0, uk: 1, de: 2 }[start];
+function word(s) {
+  if (T[s]) return T[s][k];
+  if (start !== 'de') return;
+  if (D[s]) return D[s];
+  const m = s.match(/^(\d+)\. (.+?) \((\d) hamlede mat\)$/);
+  if (m && P[m[2]]) return `${m[1]}. ${P[m[2]]} (Matt in ${m[3]})`;
+}
+function fix(n) {
+  if (n.nodeType === 3) { const s = n.nodeValue.trim(), v = word(s); if (v && !n.parentElement?.closest('script,style')) n.nodeValue = n.nodeValue.replace(s, () => v); return; }
+  if (n.placeholder && word(n.placeholder)) n.placeholder = word(n.placeholder);
+  if (n.tagName === 'OPTION' && !n.hasAttribute('value')) n.value = n.textContent;
+  n.childNodes.forEach(fix);
+}
+// Ana menüde profil fotoğrafı ve adı
+function card() {
+  const menu = document.querySelector('#start .menu');
+  let p = null; try { p = JSON.parse(localStorage.getItem('satranc-profil')); } catch (e) {}
+  if (!menu || !p) return;
+  let box = document.getElementById('menu-profile');
+  if (!box) { box = document.createElement('div'); box.id = 'menu-profile'; box.style.cssText = 'display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:10px'; menu.prepend(box); }
+  box.textContent = '';
+  if (/^data:image\//.test(p.photo)) { const i = box.appendChild(new Image()); i.src = p.photo; i.alt = ''; i.style.cssText = 'width:44px;height:44px;border-radius:50%'; }
+  box.appendChild(document.createElement('b')).textContent = p.name;
+}
+addEventListener('load', () => {
+  card();
+  const save = saveProfile; saveProfile = function () { save(); card(); };
+  document.querySelectorAll('[onclick="saveProfile()"]').forEach(b => b.onclick = () => saveProfile());
+  if (start !== 'tr') {
+    fix(document.body);
+    new MutationObserver(l => l.forEach(m => m.type === 'characterData' ? fix(m.target) : m.addedNodes.forEach(fix)))
+      .observe(document.body, { subtree: true, childList: true, characterData: true });
+  }
+  document.addEventListener('change', () => setTimeout(() => { if (lang() !== start) location.reload(); }, 100), true);
+});
 })();
 </script>
 </body>
