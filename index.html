@@ -1542,7 +1542,7 @@ ${moves.join(' ')} ${res}`.trim();
             const streak = stats.lastDaily >= today() - 1 ? stats.streak : 0, worn = stats.wear[id] || {};
             const rows = Object.entries(ITEMS).map(([key, it]) => {
                 const has = stats.owned.includes(`${id}:${key}`), on = worn[it.slot] === key;
-                return `<button onclick="useItem('${id}','${key}')" ${!has && stats.mama < it.fiyat ? 'disabled' : ''} class="w-full flex justify-between bg-stone-700 disabled:opacity-40 rounded-xl px-3 py-2 mb-2 text-sm"><span>${it.ad}</span><b>${on ? 'Çıkar' : has ? 'Tak' : it.fiyat + ' mama'}</b></button>`;
+                return `<button onclick="useItem('${id}','${key}')" ${!has && stats.mama < it.fiyat ? 'disabled' : ''} class="w-full flex justify-between bg-stone-700 disabled:opacity-40 rounded-xl px-3 py-2 mb-2 text-sm"><span>${it.ad}</span><b>${on ? 'Çıkar' : has ? 'Tak' : it.odul || it.fiyat + ' mama'}</b></button>`;
             }).join('');
             document.body.insertAdjacentHTML('beforeend', `<div id="shop" style="position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:16px"><div class="bg-stone-800 text-stone-100 rounded-2xl p-4 text-center" style="width:min(100%,340px);max-height:100%;overflow:auto">
                 <h2 class="font-bold mb-1">Mama dükkânı</h2><p class="text-xs mb-3">🦴 ${stats.mama} mama · 🔥 ${streak} günlük seri</p>
@@ -1657,7 +1657,7 @@ ${moves.join(' ')} ${res}`.trim();
             const select = document.getElementById('bot'), value = select.value || '0';
             select.length = 0;
             BOTS.forEach((b, i) => {
-                const locked = i >= stats.unlocked;
+                const locked = i >= stats.unlocked && !b.event;
                 const option = new Option(`${b.name} (${b.elo})${locked ? ' 🔒' : ''}`, i);
                 option.disabled = locked; select.add(option);
             });
@@ -2081,7 +2081,11 @@ async function board(i) {
     if (!res.ok) throw 0;
     const list = Object.entries(await res.json() || {}).sort((a, b) => a[1].m - b[1].m || a[1].s - b[1].s).slice(0, 10);
     if (!list.length) add(p, 'p', 'Henüz kimse yok.', '');
-    list.forEach(([n, v], k) => add(p, 'p', `${k + 1}. ${n}: ${v.m} hamle, ${v.s} sn`, ''));
+    list.forEach(([n, v], k) => {
+      add(p, 'p', `${k + 1}. ${n}: ${v.m} hamle, ${v.s} sn`, 'mt-2');
+      const unvan = BOTS[i].event ? '🎄 Yılbaşı Şampiyonu' : k === 0 ? '👑 Tahtın Sahibi' : v.m <= 15 ? '⚡ Yıldırım' : v.m <= 30 ? '⚔️ Usta Savaşçı' : '🛡️ Azimli';
+      add(p, 'p', unvan, 'text-xs text-amber-300');
+    });
   } catch (e) { add(p, 'p', 'Tablo yüklenemedi.', ''); }
   add(p, 'button', 'Geri').onclick = () => openRace();
 }
@@ -2112,6 +2116,15 @@ raceEnd = async function (winner) {
 <script>
 (() => {
 const T = {"🏁 Yarış için kayıt ol ya da giriş yap": ["🏁 Sign up or log in to race", "🏁 Зареєструйся або увійди для перегонів", "🏁 Registrieren oder anmelden"], "Kayıt ol": ["Sign up", "Реєстрація", "Registrieren"], "Giriş yap": ["Log in", "Увійти", "Anmelden"], "Çıkış yap": ["Log out", "Вийти", "Abmelden"], "Kapat": ["Close", "Закрити", "Schließen"], "Geri": ["Back", "Назад", "Zurück"], "Henüz kimse yok.": ["No scores yet.", "Поки нікого.", "Noch niemand."], "Tablo yüklenemedi.": ["Could not load.", "Не вдалося завантажити.", "Laden fehlgeschlagen."], "Bu ad alınmış, başka bir ad seç.": ["Name taken, choose another.", "Це ім’я зайняте.", "Name ist vergeben."], "Ad ya da şifre yanlış.": ["Wrong name or password.", "Неправильне ім’я або пароль.", "Name oder Passwort falsch."], "Kayıt olunamadı.": ["Sign-up failed.", "Не вдалося зареєструватися.", "Registrierung fehlgeschlagen."], "Bağlantı kurulamadı.": ["No connection.", "Немає з’єднання.", "Keine Verbindung."], "Ad 3-15 karakter, şifre en az 6 karakter olmalı.": ["Name 3-15, password 6+ characters.", "Ім’я 3-15, пароль від 6 символів.", "Name 3-15, Passwort ab 6 Zeichen."], "Takma ad (a-z, 0-9, _)": ["Nickname (a-z, 0-9, _)", "Нікнейм (a-z, 0-9, _)", "Spitzname (a-z, 0-9, _)"], "Şifre (en az 6)": ["Password (6+)", "Пароль (від 6)", "Passwort (ab 6)"]}, D = {"İyi oyunlar! Beyaz başlar.": "Viel Spaß! Weiß beginnt.", "Canlı konuma dön": "Zur aktuellen Stellung", "Dönüştürmek istediğiniz taşı seçin:": "Wähle die neue Figur:", "Önceki konumlara bakmak için herhangi bir hamleye tıklayın.": "Klicke auf einen Zug, um die Stellung zu sehen.", "İpucu: Bir taşa tıklayarak gidebileceği kareleri görebilirsiniz. Rok için Şahı iki kare yana hareket ettirin.": "Tipp: Klicke auf eine Figur, um ihre Züge zu sehen. Zur Rochade den König zwei Felder ziehen.", "Profil ve Görünüm": "Profil und Aussehen", "Profil fotoğrafı": "Profilfoto", "İngiltere": "England", "İspanya": "Spanien", "İtalya": "Italien", "Taşlar": "Figuren", "Altın ve bordo": "Gold und Bordeaux", "Buz ve lacivert": "Eis und Marine", "Şeker": "Bonbon", "Ahşap": "Holz", "Yeşil": "Grün", "İstatistikleri Sıfırla": "Statistik zurücksetzen"}, P = {"Arka sıra": "Grundreihe", "Vezir ve şah": "Dame und König", "Boğmaca matı": "Ersticktes Matt", "İki kale": "Zwei Türme", "Merdiven": "Treppe", "Vezir fedası": "Damenopfer", "Ünlü boğmaca": "Berühmtes ersticktes Matt", "Arap matı": "Arabisches Matt", "Anastasia matı": "Anastasias Matt", "İki fil": "Zwei Läufer", "Koridor matı": "Korridormatt", "Vezir desteği": "Damenunterstützung", "Çifte şah": "Doppelschach", "Köşe matı": "Eckmatt", "Vezir ve fil": "Dame und Läufer", "Kale ve şah": "Turm und König", "Vezir baskını": "Damenangriff"};
+Object.assign(T, {
+  '🎄 Yılbaşı Şampiyonu': ['🎄 New Year Champion', '🎄 Новорічний чемпіон', '🎄 Neujahrs-Champion'],
+  '👑 Tahtın Sahibi': ['👑 King of the Throne', '👑 Володар трону', '👑 Thronherrscher'],
+  '⚡ Yıldırım': ['⚡ Lightning', '⚡ Блискавка', '⚡ Blitz'],
+  '⚔️ Usta Savaşçı': ['⚔️ Master Warrior', '⚔️ Майстерний воїн', '⚔️ Meisterkrieger'],
+  '🛡️ Azimli': ['🛡️ Determined', '🛡️ Наполегливий', '🛡️ Ausdauernd'],
+  '🎅 Noel Baba kostümü': ['🎅 Santa costume', '🎅 Костюм Санти', '🎅 Weihnachtsmann-Kostüm'],
+  '🎁 Yılbaşı Şampiyonu oldun! Javilina’nın yeni kostümü dükkânda.': ['🎁 You are the New Year Champion! Javilina’s new costume is in the shop.', '🎁 Ти новорічний чемпіон! Новий костюм Javilina чекає в крамниці.', '🎁 Du bist Neujahrs-Champion! Javilinas neues Kostüm ist im Laden.']
+});
 const lang = () => { try { return JSON.parse(localStorage.getItem('satranc-dil')) || 'tr'; } catch (e) { return 'tr'; } };
 const start = lang(), k = { en: 0, uk: 1, de: 2 }[start];
 function word(s) {
@@ -2136,11 +2149,14 @@ function card() {
   if (!box) { box = document.createElement('div'); box.id = 'menu-profile'; box.style.cssText = 'display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:10px'; menu.prepend(box); }
   box.textContent = '';
   if (/^data:image\//.test(p.photo)) { const i = box.appendChild(new Image()); i.src = p.photo; i.alt = ''; i.style.cssText = 'width:44px;height:44px;border-radius:50%'; }
-  box.appendChild(document.createElement('b')).textContent = p.name;
+  const who = box.appendChild(document.createElement('div'));
+  who.appendChild(document.createElement('b')).textContent = p.name;
+  if (stats.owned.includes('javilina:noel')) { const u = who.appendChild(document.createElement('div')); u.textContent = '🎄 Yılbaşı Şampiyonu'; u.style.cssText = 'font-size:12px;color:#fcd34d'; }
 }
 addEventListener('load', () => {
   card();
   const save = saveProfile; saveProfile = function () { save(); card(); };
+  saveProfile.card = card;
   document.querySelectorAll('[onclick="saveProfile()"]').forEach(b => b.onclick = () => saveProfile());
   if (start !== 'tr') {
     fix(document.body);
@@ -2150,6 +2166,23 @@ addEventListener('load', () => {
   document.addEventListener('change', () => setTimeout(() => { if (lang() !== start) location.reload(); }, 100), true);
 });
 })();
+</script>
+<script>
+BOTS.push({ name: 'Noel Baba', event: true, elo: 2027, rnd: 0, greed: 0, depth: 3, hair: '#e5e7eb', oops: 'Ho ho, hayır!',
+  hello: 'Ho ho ho! Beni yenersen kostümüm Javilina’nın.', lines: ['Ho ho, sıra sende.', 'Hediyeni hak et!', 'Güzel hamle arıyorum.'] });
+ITEMS.noel = { ad: '🎅 Noel Baba kostümü', fiyat: Infinity, odul: 'Noel Baba’yı yen', slot: 'head',
+  svg: '<path d="M-17 4 Q-8 -24 20 -10 L14 4Z" fill="#dc2626"/><circle cx="21" cy="-9" r="5" fill="#fff"/><rect x="-19" y="1" width="36" height="7" rx="3" fill="#fff"/><path d="M-15 33 Q-18 52 0 56 Q18 52 15 33 Q0 43 -15 33Z" fill="#fff" stroke="#cbd5e1"/>' };
+addEventListener('load', () => {
+  const old = showGameOver;
+  showGameOver = function (title, text, ...rest) {
+    old(title, text, ...rest);
+    const won = title === 'Şah Mat!' && text === (playerColor === 'w' ? 'Beyaz' : 'Siyah') + ' kazandı.';
+    if (won && gameMode === 'timur' && bot().name === 'Noel Baba' && !stats.owned.includes('javilina:noel')) {
+      stats.owned.push('javilina:noel'); store('satranc-stat', stats); saveProfile.card?.();
+      setTimeout(() => say('🎁 Yılbaşı Şampiyonu oldun! Javilina’nın yeni kostümü dükkânda.'), 300);
+    }
+  };
+});
 </script>
 </body>
 </html>
