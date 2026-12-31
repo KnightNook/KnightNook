@@ -2013,7 +2013,10 @@ function login() {
   const reg = add(p, 'button', 'Kayıt ol'), log = add(p, 'button', 'Giriş yap'), close = add(p, 'button', 'Kapat');
   const msg = add(p, 'p', '', 'text-xs');
   close.onclick = () => p.remove();
-  async function go(method) {
+  const go = method => auth(method, name, pass, msg, openRace);
+  reg.onclick = () => go('signUp'); log.onclick = () => go('signInWithPassword');
+}
+  async function auth(method, name, pass, msg, done) {
     const n = name.value.trim().toLowerCase();
     if (!/^[a-z0-9_]{3,15}$/.test(n) || pass.value.length < 6) return msg.textContent = 'Ad 3-15 karakter, şifre en az 6 karakter olmalı.';
     try {
@@ -2021,12 +2024,52 @@ function login() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: n + '@knightnook.example', password: pass.value, returnSecureToken: true }) })).json();
       if (r.error) return msg.textContent = r.error.message === 'EMAIL_EXISTS' ? 'Bu ad alınmış, başka bir ad seç.' : method === 'signUp' ? 'Kayıt olunamadı.' : 'Ad ya da şifre yanlış.';
-      user = { name: n, token: r.idToken };
-      openRace();
+      signedIn(n, r.idToken, r.refreshToken);
+      done();
     } catch (e) { msg.textContent = 'Bağlantı kurulamadı.'; }
   }
-  reg.onclick = () => go('signUp'); log.onclick = () => go('signInWithPassword');
+function signedIn(name, token, refresh) {
+  user = { name, token, refresh };
+  try { localStorage.setItem('knightnook-oturum', JSON.stringify({ name, refresh })); } catch (e) {}
+  account();
 }
+async function renew() {
+  try {
+    const old = user || JSON.parse(localStorage.getItem('knightnook-oturum'));
+    if (!old) return;
+    const r = await (await fetch('https://securetoken.googleapis.com/v1/token?key=' + FB_KEY, { method: 'POST',
+      body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: old.refresh }) })).json();
+    if (r.id_token) signedIn(old.name, r.id_token, r.refresh_token);
+  } catch (e) {}
+}
+// Profil ekranındaki hesap bölümü
+function account() {
+  const field = document.getElementById('pf-name');
+  if (!field) return;
+  let box = document.getElementById('pf-account');
+  if (!box) { box = document.createElement('div'); box.id = 'pf-account'; field.before(box); }
+  box.textContent = '';
+  field.readOnly = !!user;
+  if (user) {
+    field.value = user.name;
+    add(box, 'p', 'Hesap: ' + user.name, 'text-xs mb-2');
+    add(box, 'button', 'Çıkış yap').onclick = () => {
+      user = null; field.value = '';
+      try { localStorage.removeItem('knightnook-oturum'); } catch (e) {}
+      account();
+    };
+    return;
+  }
+  const name = add(box, 'input', ''); name.placeholder = 'Takma ad (a-z, 0-9, _)';
+  const pass = add(box, 'input', ''); pass.type = 'password'; pass.placeholder = 'Şifre (en az 6)';
+  const reg = add(box, 'button', 'Kayıt ol'), log = add(box, 'button', 'Giriş yap'), msg = add(box, 'p', '', 'text-xs mb-2');
+  reg.onclick = () => auth('signUp', name, pass, msg, () => {});
+  log.onclick = () => auth('signInWithPassword', name, pass, msg, () => {});
+}
+const oldOpenProfile = openProfile;
+openProfile = function () { oldOpenProfile(); account(); };
+document.querySelectorAll('[onclick="openProfile()"]').forEach(b => b.onclick = () => openProfile());
+addEventListener('load', renew);
 async function board(i) {
   const p = panel('🏆 ' + BOTS[i].name + ' liderlik tablosu');
   try {
@@ -2055,6 +2098,7 @@ raceEnd = async function (winner) {
   oldRaceEnd(winner);
   if (!won) return;
   try {
+    await renew();
     const r = await fetch(`${FB_DB}/scores/${i}/${user.name}.json?auth=${user.token}`, { method: 'PUT', body: JSON.stringify(score) });
     say(r.ok ? 'Skorun tabloya yazıldı!' : 'Skor yazılmadı (önceki skorun daha iyi ya da oturum süresi doldu).');
   } catch (e) { say('Skor gönderilemedi.'); }
