@@ -1314,7 +1314,10 @@ ${moves.join(' ')} ${res}`.trim();
             return move ? { move, name: new Set(fits.map(o => o.name)).size === 1 ? opening.name : null } : null;
         }
 
-        function timurPlay() {
+        let thinkId = 0;
+        async function timurPlay() {
+            const id = ++thinkId, startBoard = board, ply = moveHistory.length;
+            const stale = () => id !== thinkId || board !== startBoard || moveHistory.length !== ply || gameOver || gameMode !== 'timur';
             const bCol = botColor(), pCol = playerColor;
             const moves = getAllLegalMoves(board, bCol, castlingRights, enPassantTarget);
             if (!moves.length) return;
@@ -1328,9 +1331,20 @@ ${moves.join(' ')} ${res}`.trim();
             else if (roll < bot().rnd + bot().greed) {
                 const top = Math.max(...moves.map(worth));
                 choice = any(moves.filter(m => worth(m) === top));
-            } else choice = moves.map(m => ({ m, v: -search(applyMoveToBoard(board, m), pCol, bot().depth, -Infinity, Infinity, castlingRights, null, 1) + Math.random() * 10 })).sort((a, b) => b.v - a.v)[0].m;
+            } else {
+                // Hamleleri tek tek hesapla; aralarda ekran serbest kalır (ok çizilebilir)
+                const depth = bot().depth;
+                let best = -Infinity;
+                for (const m of moves) {
+                    await new Promise(r => setTimeout(r));
+                    if (stale()) return;
+                    const v = -search(applyMoveToBoard(board, m), pCol, depth, -Infinity, Infinity, castlingRights, null, 1) + Math.random() * 10;
+                    if (v > best) { best = v; choice = m; }
+                }
+                while (browseIndex !== null) { await new Promise(r => setTimeout(r, 200)); if (stale()) return; }
+            }
             const reacted = hasCoach() || document.getElementById('ai-bubble').textContent === 'Yapma ya!';
-            marks = []; executeMove(choice);
+            executeMove(choice); drawMarks();
             if (bot().lines && !book?.name) { if (!reacted) say(bot().lines[Math.floor(Math.random() * 3)]); return; }
             const lines = ['Hamlemi yaptım, sıra sende.', 'Bu maç anime finali gibi oldu!', 'JoJo izlerken bile bu kadar heyecanlanmıyorum.', 'Marvel filmi gibi: asıl sahne sona kalır.'];
             if (book?.name && !document.getElementById('ai-bubble').textContent.startsWith('Yapma ya')) say(`Bu ${book.name}!`);
